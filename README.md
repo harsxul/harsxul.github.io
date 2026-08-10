@@ -28,7 +28,7 @@ To add a photo, drop `slug.jpg` (max ~1000px) and `slug-sm.jpg` (max ~560px) int
 | On The Map | `src/lab/Journey.jsx` | Draggable dotted globe. Each city is joined by a great-circle arc to wherever I was based at the time, so the map is one connected route. Bow height scales with arc length. |
 | Drag The Water | `src/lab/WaveField.jsx` | The 2D wave equation on a 96×96 grid, `u_next = 2u − u_prev + C∇²u`, displacing a plane every frame. Drag across it to leave a wake. |
 | Build A Person | `src/lab/Embedding.jsx` | 1400 synthetic people in 3D. Five ready-made profiles, eight sliders and four flags describe someone, a small encoder places them, lines join their ten nearest neighbours, and the four clusters are labelled in the scene. |
-| Pull The Graph Apart | `src/lab/Graph.jsx` | A 75-node force-directed graph (fund, companies, people, calls, facts, with attendance edges that make it a graph rather than a tree): springs along edges, inverse-square repulsion between every pair, damping. Drag a node and its evidence follows. Spring rest lengths and the centring force are tuned so it fills the frame rather than balling up. |
+| Pull The Graph Apart | `src/lab/Graph.jsx` | A 35-node force-directed graph (fund, four companies, people, calls, facts, with attendance edges that make it a graph rather than a tree). The fund and companies carry permanent labels; smaller nodes label on hover: springs along edges, inverse-square repulsion between every pair, damping. Drag a node and its evidence follows. Spring rest lengths and the centring force are tuned so it fills the frame rather than balling up. |
 | Photos | `src/Collage.jsx`, `src/PhotoField.jsx` | A wall of photographs; opening one rebuilds it from ~7k particles that scatter from the cursor. Moving between photos retargets the same particles instead of reloading. |
 
 ## Things that are easy to get wrong here
@@ -68,6 +68,12 @@ also pause when scrolled out of view.
 cloud, |y| reaches ~2.0 at the 98th percentile, which is why the camera sits at
 4.7 and no closer.
 
+**Node count is a readability decision, not a capacity one.** It ran at 75 nodes
+and read as clutter. At 35 (four companies, two calls each) the median
+nearest-neighbour distance rises from 1.39 to 1.47 and every node is legible, so
+the nodes could also be enlarged. Cutting companies from `COMPANIES` is the only
+change needed; the labels and the written-out list derive from it.
+
 **A round layout in the wrong-shaped panel wastes the panel.** The graph settles
 isotropically (x95 3.38, y95 5.62 — actually taller than wide). Anisotropic
 centring forces do not fix this: the springs win, and the best they reach is 0.82
@@ -88,6 +94,17 @@ dropping `SX` from 2.0 to 1.3.
 every node; an unlisted type means reading `.size` of `undefined`, React unmounts
 the tree, and the page renders blank. It falls back to a known type now, but the
 lesson is that this component has no error boundary above it.
+
+## Sharing and SEO
+
+`public/og.jpg` is a 1200x630 card (name, the arrow chain, the portrait, the URL)
+referenced by `og:image` and `twitter:image` with absolute URLs, because relative
+ones are ignored by most crawlers. Without it a shared link renders as bare text,
+which matters for a site that goes on a CV. The head also carries a canonical
+URL, `theme-color`, and a JSON-LD `Person` block.
+
+Regenerating the card is a standalone Pillow script; if the name, tagline or URL
+changes, the image has to be rebuilt to match.
 
 ## Publishing
 

@@ -28,7 +28,7 @@ import {
 
   Physics per frame: Hooke springs along the edges, inverse-square repulsion
   between every pair, a weak pull toward the origin, and velocity damping.
-  Small enough (about 75 nodes) that the O(n²) repulsion is free.
+  Small enough (35 nodes) that the O(n²) repulsion is free.
 
   The structure is real. The contents are invented: no portfolio company, person
   or number here is from the actual data.
@@ -46,16 +46,16 @@ const MAX_CATCHUP = 6;
   match the panel's aspect. Dragging divides by the same factors, so the pointer
   still lands where you expect.
 */
-const SX = 1.22;
-const SY = 0.8;
-const SZ = 0.95;
+const SX = 1.45;
+const SY = 0.88;
+const SZ = 1;
 
 const TYPES = {
-  fund: { color: "#ffb45c", size: 0.34, label: "Fund" },
-  company: { color: "#4fb8ff", size: 0.24, label: "Company" },
-  person: { color: "#ff7a9c", size: 0.15, label: "Person" },
-  call: { color: "#7ef2c4", size: 0.15, label: "Call" },
-  fact: { color: "#8b93ff", size: 0.1, label: "Extracted fact" },
+  fund: { color: "#ffb45c", size: 0.4, label: "Fund" },
+  company: { color: "#4fb8ff", size: 0.3, label: "Company" },
+  person: { color: "#ff7a9c", size: 0.19, label: "Person" },
+  call: { color: "#7ef2c4", size: 0.19, label: "Call" },
+  fact: { color: "#8b93ff", size: 0.13, label: "Extracted fact" },
 };
 
 /*
@@ -69,66 +69,32 @@ const COMPANIES = [
     name: "Company A",
     people: ["CEO", "CTO"],
     calls: [
-      { name: "Intro call", present: [0], facts: ["pre-seed round", "team of 9", "Munich based"] },
+      { name: "Intro call", present: [0], facts: ["pre-seed round", "team of 9"] },
       { name: "Deep dive", present: [0, 1], facts: ["B2B logistics", "two pilots signed"] },
-      { name: "Follow-up", present: [1], facts: ["hiring a CTO", "12 month roadmap"] },
     ],
   },
   {
     name: "Company B",
     people: ["CEO", "Head of Sales"],
     calls: [
-      { name: "Partner meeting", present: [0], facts: ["€1.2M ARR", "churn 4%", "PLG motion"] },
+      { name: "Partner meeting", present: [0], facts: ["€1.2M ARR", "churn 4%"] },
       { name: "Deep dive", present: [0, 1], facts: ["net retention 118%", "sales-led shift"] },
-      { name: "Reference call", present: [], facts: ["customer would re-buy"] },
     ],
   },
   {
     name: "Company C",
     people: ["Co-founder", "Co-founder"],
     calls: [
-      { name: "Intro call", present: [0, 1], facts: ["two ex-operators", "bootstrapped 18 months"] },
-      { name: "Follow-up", present: [0], facts: ["hiring 3 engineers", "SOC 2 in progress"] },
+      { name: "Intro call", present: [0, 1], facts: ["two ex-operators", "bootstrapped"] },
+      { name: "Follow-up", present: [0], facts: ["hiring 3 engineers", "SOC 2 underway"] },
     ],
   },
   {
     name: "Company D",
     people: ["CEO"],
     calls: [
-      { name: "Deep dive", present: [0], facts: ["EU expansion", "seed extension", "18 months runway"] },
-      { name: "Board observer call", present: [0], facts: ["hiring a CFO"] },
-    ],
-  },
-  {
-    name: "Company E",
-    people: ["CEO", "Head of Hardware"],
-    calls: [
-      { name: "Intro call", present: [0], facts: ["hardware margins", "pilot with an OEM"] },
-      { name: "Site visit", present: [1], facts: ["own production line", "long lead times"] },
-    ],
-  },
-  {
-    name: "Company F",
-    people: ["Founder", "Chief Scientist"],
-    calls: [
-      { name: "Intro call", present: [0], facts: ["research spin-out", "two patents"] },
-      { name: "Technical deep dive", present: [0, 1], facts: ["model beats incumbent", "no data moat yet"] },
-    ],
-  },
-  {
-    name: "Company G",
-    people: ["CEO"],
-    calls: [
-      { name: "Partner meeting", present: [0], facts: ["take rate 12%", "supply constrained"] },
-      { name: "Follow-up", present: [0], facts: ["two new categories"] },
-    ],
-  },
-  {
-    name: "Company H",
-    people: ["Solo founder"],
-    calls: [
-      { name: "Intro call", present: [0], facts: ["pre-product", "ex-researcher"] },
-      { name: "Follow-up", present: [0], facts: ["first design partner"] },
+      { name: "Deep dive", present: [0], facts: ["EU expansion", "18 months runway"] },
+      { name: "Reference call", present: [], facts: ["customer would re-buy"] },
     ],
   },
 ];
@@ -193,6 +159,7 @@ function buildGraph() {
 export default function Graph() {
   const hostRef = useRef(null);
   const tipRef = useRef(null);
+  const tagRefs = useRef([]);
   const cmd = useRef({ shake: false, reset: false });
   const [hover, setHover] = useState(null);
   const [counts] = useState(() => {
@@ -215,7 +182,7 @@ export default function Graph() {
     const scene = new Scene();
     const camera = new PerspectiveCamera(46, 1, 0.1, 100);
 
-    /* one mesh per node: sixty draw calls is nothing, and raycasting stays simple */
+    /* one mesh per node: a few dozen draw calls is nothing, and raycasting stays simple */
     const geoCache = {};
     const meshes = nodes.map((n) => {
       const t = TYPES[n.type] || TYPES.fact; // never let an unknown type crash the scene
@@ -241,7 +208,7 @@ export default function Graph() {
     const linkMat = new LineBasicMaterial({
       vertexColors: true,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.6,
       blending: AdditiveBlending,
     });
     scene.add(new LineSegments(linkGeo, linkMat));
@@ -249,7 +216,7 @@ export default function Graph() {
     /* camera orbits; node positions stay in world space so dragging is direct */
     let theta = 0;
     let phi = 1.46;
-    let radius = 11.3;
+    let radius = 9;
     let sway = 0; // seconds, drives a small left-right sway
     const place = () => {
       camera.position.set(
@@ -264,7 +231,7 @@ export default function Graph() {
       const r = host.getBoundingClientRect();
       renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false);
       camera.aspect = Math.max(0.3, r.width / Math.max(1, r.height));
-      radius = r.width < 620 ? 14.1 : 11.3;
+      radius = r.width < 620 ? 11.5 : 9;
       camera.updateProjectionMatrix();
       place();
     };
@@ -475,6 +442,18 @@ export default function Graph() {
         place();
       }
       renderer.render(scene, camera);
+
+      /* keep the permanent labels over their nodes */
+      const rect = host.getBoundingClientRect();
+      named.forEach(({ i }, k) => {
+        const el = tagRefs.current[k];
+        if (!el) return;
+        tagPos.copy(meshes[i].position).project(camera);
+        el.style.transform = `translate3d(${((tagPos.x + 1) / 2) * rect.width}px, ${
+          ((1 - tagPos.y) / 2) * rect.height
+        }px, 0)`;
+        el.style.opacity = tagPos.z > 1 ? "0" : "0.9";
+      });
     };
     raf = requestAnimationFrame(frame);
 
@@ -522,8 +501,19 @@ export default function Graph() {
           className="graph"
           ref={hostRef}
           role="img"
-          aria-label="A force-directed graph of a fund, eight companies, the people at them, the calls, and the facts extracted from those calls. Drag a node with a pointer to pull its evidence along with it. The same structure is listed in text beside it."
+          aria-label="A force-directed graph of a fund, four companies, the people at them, the calls, and the facts extracted from those calls. Drag a node with a pointer to pull its evidence along with it. The same structure is written out below."
         >
+          {["The fund", ...GRAPH_TEXT.map((c) => c.name)].map((label, k) => (
+            <span
+              className={`graph-tag ${k === 0 ? "lead" : ""}`}
+              key={label}
+              ref={(el) => (tagRefs.current[k] = el)}
+              aria-hidden="true"
+            >
+              {label}
+            </span>
+          ))}
+
           <span
             className={`graph-tip ${hover ? "on" : ""}`}
             ref={tipRef}

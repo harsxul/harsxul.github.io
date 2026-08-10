@@ -101,6 +101,60 @@ button {
   will-change: transform;
 }
 
+/* ---------------- small polish ---------------- */
+
+::selection {
+  background: rgba(79, 184, 255, 0.28);
+  color: #fff;
+}
+
+/* a dark scrollbar, so the browser chrome stops fighting the page */
+* {
+  scrollbar-color: rgba(255, 255, 255, 0.16) transparent;
+  scrollbar-width: thin;
+}
+
+::-webkit-scrollbar {
+  width: 11px;
+  height: 11px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.13);
+  border: 3px solid var(--bg);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(255, 255, 255, 0.24);
+}
+
+/* the interactive panels earn a hairline lift on hover, so they read as live */
+.globe,
+.surface,
+.embed-canvas,
+.graph {
+  transition: border-color 0.35s ease;
+}
+
+.globe:hover,
+.surface:hover,
+.embed-canvas:hover,
+.graph:hover {
+  border-color: rgba(79, 184, 255, 0.32);
+}
+
+/* links in prose should look like links without shouting */
+.prose a,
+.paper-note a,
+.about-copy a {
+  border-bottom: 1px solid rgba(79, 184, 255, 0.4);
+}
+
 /* ---------------- nav ---------------- */
 
 .nav {
@@ -983,6 +1037,30 @@ h1 .outline {
   display: block;
   width: 100%;
   height: 100%;
+}
+
+.graph-tag {
+  position: absolute;
+  top: 0;
+  left: 0;
+  margin: -9px 0 0 12px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgba(6, 7, 11, 0.66);
+  font-family: var(--mono);
+  font-size: 9.5px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--cy);
+  white-space: nowrap;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+
+.graph-tag.lead {
+  color: var(--wa);
+  font-size: 10px;
 }
 
 .graph-tip {
