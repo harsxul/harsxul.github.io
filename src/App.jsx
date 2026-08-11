@@ -16,6 +16,7 @@ import {
 import ThreeHero from "./ThreeHero";
 import Journey from "./lab/Journey";
 import WaveField from "./lab/WaveField";
+import ReactionField from "./lab/ReactionField";
 import Embedding from "./lab/Embedding";
 import Graph from "./lab/Graph";
 import Collage from "./Collage";
@@ -297,6 +298,9 @@ export default function App() {
   const [stage, setStage] = useState(0);
   const [req, setReq] = useState({ i: 0, n: 0 });
 
+  /* which solver the surface section is showing */
+  const [solver, setSolver] = useState("ripples");
+
   const [filter, setFilter] = useState(() => {
     const q = new URLSearchParams(window.location.search).get("focus");
     return filters.some((f) => f.id === q) ? q : "all";
@@ -419,19 +423,34 @@ export default function App() {
           </Lazy>
         </Section>
 
-        {/* ---------- 02 the wave field ---------- */}
+        {/* ---------- 02 two solvers on one surface ---------- */}
         <Section
           id="field"
           n="02"
-          title="Drag The Water"
-          lead="The wave equation, solved on a grid in front of you at sixty frames a second. Drag across the surface and your wake reflects off the walls. This is the kind of solver my thesis was built on, shrunk until it fits in a browser."
+          title="Drag The Surface"
+          lead="Two solvers, one gesture. Ripples are the wave equation reflecting off the walls. Patterns are two chemicals feeding on each other, where every spot and stripe falls out of two numbers rather than being drawn. Both are stepped in front of you, neither is a recording."
         >
-          <Lazy minHeight="500px">
-            <WaveField />
+          <div className="solvers">
+            {[
+              ["ripples", "Ripples", "wave equation"],
+              ["patterns", "Patterns", "reaction–diffusion"],
+            ].map(([id, label, sub]) => (
+              <button
+                type="button"
+                key={id}
+                className={`solver ${solver === id ? "on" : ""}`}
+                aria-pressed={solver === id}
+                onClick={() => setSolver(id)}
+              >
+                {label}
+                <em translate="no">{sub}</em>
+              </button>
+            ))}
+          </div>
+
+          <Lazy minHeight="560px">
+            {solver === "ripples" ? <WaveField /> : <ReactionField />}
           </Lazy>
-          <blockquote className="pull">
-            <p>{profile.motto}</p>
-          </blockquote>
         </Section>
 
         {/* ---------- 03 embedding space ---------- */}

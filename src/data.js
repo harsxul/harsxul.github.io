@@ -7,7 +7,6 @@ export const profile = {
   status: "M.Sc. CSE @ TUM · Data & AI Engineer @ UVC Partners · Munich",
   blurb:
     "I build models that respect the physics of whatever they describe, and the systems that keep them honest. Currently a master's student in computational science at TUM and a data and AI engineer at a venture fund in Munich.",
-  motto: "Honest baselines beat impressive numbers.",
   about: [
     "I grew up in the Indian Himalayas, studied engineering physics at IIT Bombay, spent an exchange semester at KAIST, and am now in Munich doing a master's in Computational Science and Engineering at TUM. Physics came first, computing crept in through the projects that needed it.",
     "Alongside research I build AI and data systems in industry. At UVC Partners, a Munich and Berlin B2B venture fund, I work on investment-intelligence infrastructure: ingestion pipelines, LLM-based extraction services, and agent tooling. I also teach AI literacy across the university as a certified AI Guide.",

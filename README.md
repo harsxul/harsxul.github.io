@@ -26,7 +26,7 @@ To add a photo, drop `slug.jpg` (max ~1000px) and `slug-sm.jpg` (max ~560px) int
 |---|---|---|
 | Hero | `src/ThreeHero.jsx` | A 4096-point cloud morphing between a crystal lattice, a discretised grid and an embedding-shaped cloud. Driven by a continuous phase, `time drift + scrollY × k`, so it never sits still; the tagline words re-anchor it. |
 | On The Map | `src/lab/Journey.jsx` | Draggable dotted globe. Each city is joined by a great-circle arc to wherever I was based at the time, so the map is one connected route. Bow height scales with arc length. |
-| Drag The Water | `src/lab/WaveField.jsx` | The 2D wave equation on a 96×96 grid, `u_next = 2u − u_prev + C∇²u`, displacing a plane every frame. Drag across it to leave a wake. |
+| Drag The Surface | `src/lab/WaveField.jsx`, `src/lab/ReactionField.jsx` | Two solvers behind one switch. **Ripples**: the 2D wave equation on a 96×96 grid, displacing a plane every frame, drag to leave a wake. **Patterns**: Gray-Scott reaction-diffusion on a 168×118 grid, two chemicals, drag to seed a colony. Same gesture, unrelated physics. |
 | Build A Person | `src/lab/Embedding.jsx` | 1400 synthetic people in 3D. Five ready-made profiles, eight sliders and four flags describe someone, a small encoder places them, lines join their ten nearest neighbours, and the four clusters are labelled in the scene. |
 | Pull The Graph Apart | `src/lab/Graph.jsx` | A 35-node force-directed graph (fund, four companies, people, calls, facts, with attendance edges that make it a graph rather than a tree). The fund and companies carry permanent labels; smaller nodes label on hover: springs along edges, inverse-square repulsion between every pair, damping. Drag a node and its evidence follows. Spring rest lengths and the centring force are tuned so it fills the frame rather than balling up. |
 | Photos | `src/Collage.jsx`, `src/PhotoField.jsx` | A wall of photographs; opening one rebuilds it from ~7k particles that scatter from the cursor. Moving between photos retargets the same particles instead of reloading. |
@@ -90,6 +90,15 @@ camera distance are a function of the canvas aspect. Moving the legend and the
 list into a side column narrowed the canvas from 2.12 to 1.23, which meant
 dropping `SX` from 2.0 to 1.3.
 
+**Published Gray-Scott parameters do not transfer between formulations.** The
+textbook pairs (0.035/0.065 for spots, 0.0367/0.0649 for mitosis) assume a
+different diffusion/timestep combination and decay to a blank grid against this
+stencil — verified in `node`, all the way to 3000 steps. The four recipes in use
+were found by scanning F in [0.014, 0.062] and k in [0.046, 0.068] and keeping
+pairs that held structure: coverage 15%, 25%, 52% and 76% respectively, stable
+between 900 and 6000 steps with no NaN. Do not "correct" them back to the
+published values.
+
 **A missing node type takes the whole page down.** `TYPES[n.type]` is read for
 every node; an unlisted type means reading `.size` of `undefined`, React unmounts
 the tree, and the page renders blank. It falls back to a known type now, but the
@@ -122,8 +131,11 @@ CNAME at `harsxul.github.io`. Certificates are issued automatically.
 
 ## Layout
 
-Sections carry their own vertical rhythm: `padding-top: clamp(64px, 8vw, 120px)`
-plus a hairline `border-top` on every section after the first. This is easy to
+Sections carry their own vertical rhythm: `padding-top: clamp(64px, 8vw, 120px)`,
+`padding-bottom: clamp(52px, 6vw, 96px)`, plus a hairline `border-top` on every
+section after the first. The bottom padding is not optional: without it the last
+line of a section sits flush against the next section's border, which reads as
+text touching a box. This is easy to
 lose, because the shared `.hero, .section, .foot` rule sets `margin: 0 auto`,
 which silently overrode an earlier `margin-top` and left every section butted
 against the one above it.

@@ -245,6 +245,7 @@ main {
 /* vertical rhythm: each section gets real air above it, and a hairline to sit on */
 .section {
   padding-top: clamp(64px, 8vw, 120px);
+  padding-bottom: clamp(52px, 6vw, 96px);
   scroll-margin-top: 84px;
 }
 
@@ -321,6 +322,74 @@ main {
 
 .demo-wide {
   gap: 18px;
+}
+
+/* the two-solver switch on the surface section */
+
+.solvers {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.solver {
+  display: grid;
+  gap: 2px;
+  padding: 9px 16px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: none;
+  text-align: left;
+  font-size: 13.5px;
+  color: var(--muted);
+  transition: color 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.solver em {
+  font-family: var(--mono);
+  font-size: 9.5px;
+  font-style: normal;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.solver:hover {
+  color: var(--text);
+  border-color: var(--line-2);
+}
+
+.solver.on {
+  color: var(--text);
+  border-color: rgba(79, 184, 255, 0.55);
+  background: rgba(79, 184, 255, 0.09);
+}
+
+.solver.on em {
+  color: var(--cy);
+}
+
+.rd {
+  position: relative;
+  height: clamp(340px, 44vw, 540px);
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: #0a0a14;
+  overflow: hidden;
+  cursor: crosshair;
+  touch-action: none;
+  transition: border-color 0.35s ease;
+}
+
+.rd:hover {
+  border-color: rgba(139, 147, 255, 0.34);
+}
+
+.rd-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
 }
 
 /* the globe */
@@ -913,22 +982,6 @@ h1 .outline {
   text-wrap: pretty;
 }
 
-.pull {
-  margin: 34px 0 0;
-  padding: 22px 26px;
-  border-left: 2px solid var(--cy);
-  background: linear-gradient(90deg, rgba(79, 184, 255, 0.07), transparent 70%);
-}
-
-.pull p {
-  margin: 0;
-  font-size: clamp(16px, 2vw, 19px);
-  line-height: 1.5;
-  letter-spacing: -0.015em;
-  color: var(--text);
-  text-wrap: pretty;
-}
-
 .big {
   font-size: clamp(17px, 2.2vw, 21px);
   line-height: 1.5;
@@ -1096,8 +1149,8 @@ h1 .outline {
 }
 
 .graph-list {
-  margin-top: 6px;
-  padding-top: 22px;
+  margin-top: 14px;
+  padding-top: 26px;
   border-top: 1px solid var(--line);
 }
 
@@ -1984,7 +2037,7 @@ h1 .outline {
 .kit {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 26px 30px;
+  gap: 30px 32px;
   margin-top: 46px;
 }
 
@@ -2001,7 +2054,9 @@ h1 .outline {
 }
 
 .kit-h {
-  margin: 0 0 8px;
+  margin: 0 0 12px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--line);
   font-family: var(--mono);
   font-size: 10.5px;
   letter-spacing: 0.12em;

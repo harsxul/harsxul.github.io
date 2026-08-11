@@ -51,11 +51,11 @@ const SY = 0.88;
 const SZ = 1;
 
 const TYPES = {
-  fund: { color: "#ffb45c", size: 0.4, label: "Fund" },
-  company: { color: "#4fb8ff", size: 0.3, label: "Company" },
-  person: { color: "#ff7a9c", size: 0.19, label: "Person" },
-  call: { color: "#7ef2c4", size: 0.19, label: "Call" },
-  fact: { color: "#8b93ff", size: 0.13, label: "Extracted fact" },
+  fund: { color: "#ffb45c", size: 0.24, label: "Fund" },
+  company: { color: "#4fb8ff", size: 0.18, label: "Company" },
+  person: { color: "#ff7a9c", size: 0.115, label: "Person" },
+  call: { color: "#7ef2c4", size: 0.115, label: "Call" },
+  fact: { color: "#8b93ff", size: 0.08, label: "Extracted fact" },
 };
 
 /*
@@ -216,7 +216,7 @@ export default function Graph() {
     /* camera orbits; node positions stay in world space so dragging is direct */
     let theta = 0;
     let phi = 1.46;
-    let radius = 9;
+    let radius = 13.5;
     let sway = 0; // seconds, drives a small left-right sway
     const place = () => {
       camera.position.set(
@@ -231,7 +231,7 @@ export default function Graph() {
       const r = host.getBoundingClientRect();
       renderer.setSize(Math.max(1, r.width), Math.max(1, r.height), false);
       camera.aspect = Math.max(0.3, r.width / Math.max(1, r.height));
-      radius = r.width < 620 ? 11.5 : 9;
+      radius = r.width < 620 ? 17 : 13.5;
       camera.updateProjectionMatrix();
       place();
     };
