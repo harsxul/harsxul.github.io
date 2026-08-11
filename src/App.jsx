@@ -17,6 +17,7 @@ import ThreeHero from "./ThreeHero";
 import Journey from "./lab/Journey";
 import WaveField from "./lab/WaveField";
 import ReactionField from "./lab/ReactionField";
+import BlackHole from "./lab/BlackHole";
 import Embedding from "./lab/Embedding";
 import Graph from "./lab/Graph";
 import Collage from "./Collage";
@@ -291,6 +292,22 @@ export default function App() {
   const active = useActiveSection();
 
   /*
+    On a phone the section list is a strip you swipe rather than a full row, so
+    scroll the current section back into view as the page moves. Scrolling the
+    strip itself (not the link) keeps the page from jumping.
+  */
+  const navRef = useRef(null);
+  useEffect(() => {
+    const box = navRef.current;
+    const on = box?.querySelector("a.on");
+    if (!box || !on || box.scrollWidth <= box.clientWidth + 1) return;
+    box.scrollTo({
+      left: on.offsetLeft - (box.clientWidth - on.offsetWidth) / 2,
+      behavior: "smooth",
+    });
+  }, [active]);
+
+  /*
     The hero cloud drifts through physics → computation → AI on its own and is
     also pushed along by scrolling, so it never sits still. `stage` is what the
     scene reports back; clicking a word sends it a request to jump there.
@@ -337,7 +354,7 @@ export default function App() {
         <a className="nav-mark" href="#top" aria-label="Back to top">
           <span translate="no">HB</span>
         </a>
-        <nav className="nav-links" aria-label="Sections">
+        <nav className="nav-links" ref={navRef} aria-label="Sections">
           {sections.map((s) => (
             <a key={s.id} href={`#${s.id}`} className={active === s.id ? "on" : ""}>
               <span aria-hidden="true">{s.n}</span>
@@ -427,13 +444,14 @@ export default function App() {
         <Section
           id="field"
           n="02"
-          title="Drag The Surface"
-          lead="Two solvers, one gesture. Ripples are the wave equation reflecting off the walls. Patterns are two chemicals feeding on each other, where every spot and stripe falls out of two numbers rather than being drawn. Both are stepped in front of you, neither is a recording."
+          title="Solved In Front Of You"
+          lead="Three equations, none of them drawn. Ripples are the wave equation reflecting off the walls. Patterns are two chemicals feeding on each other, where every spot and stripe falls out of two numbers. Starlight is a black hole, where each pixel asks where its light came from and general relativity answers. All three are being solved as you look at them."
         >
           <div className="solvers">
             {[
               ["ripples", "Ripples", "wave equation"],
               ["patterns", "Patterns", "reaction–diffusion"],
+              ["light", "Starlight", "photon geodesics"],
             ].map(([id, label, sub]) => (
               <button
                 type="button"
@@ -449,7 +467,13 @@ export default function App() {
           </div>
 
           <Lazy minHeight="560px">
-            {solver === "ripples" ? <WaveField /> : <ReactionField />}
+            {solver === "ripples" ? (
+              <WaveField />
+            ) : solver === "patterns" ? (
+              <ReactionField />
+            ) : (
+              <BlackHole />
+            )}
           </Lazy>
         </Section>
 
@@ -633,7 +657,7 @@ export default function App() {
           id="life"
           n="09"
           title="Off The Clock"
-          lead="What I do when I am not doing any of the above, and the archive. Nobody arranged the first gallery: each photograph was measured off its own pixels and placed by where that measurement put it, so the ones that land together genuinely look alike. Open any picture and it comes apart into particles you can push around, with the story beside it."
+          lead="What I do when I am not doing any of the above, and a wall of photographs from the archive. Open any one of them: it flies out of the wall and comes apart into particles you can push around, with the story beside it."
         >
           <div className="off">
             {offClock.map((o) => (

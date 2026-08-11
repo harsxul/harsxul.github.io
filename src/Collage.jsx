@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { photos } from "./data";
 import PhotoField from "./PhotoField";
-import PhotoSpace from "./lab/PhotoSpace";
 
 /*
   The collage. A CSS grid where a few shots take double width or height, so it
@@ -97,17 +96,8 @@ export default function Collage() {
     };
   }, [open]);
 
-  /* both the 3D arrangement and the flat wall open the same lightbox, and both
-     hand over the rectangle the picture is currently occupying so it can fly */
-  const openFrom = (i, rect) => {
-    fromRect.current = rect;
-    setOpen(i);
-  };
-
   return (
     <>
-      <PhotoSpace onPick={openFrom} />
-
       <div className="collage">
         {photos.map((ph, i) => (
           <button
