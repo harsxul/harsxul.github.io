@@ -160,7 +160,7 @@ export default function Graph() {
   const hostRef = useRef(null);
   const tipRef = useRef(null);
   const tagRefs = useRef([]);
-  const cmd = useRef({ shake: false, reset: false });
+  const cmd = useRef({ shake: false, reset: false, release: false });
   const [hover, setHover] = useState(null);
   const [counts] = useState(() => {
     const g = buildGraph();
@@ -214,7 +214,9 @@ export default function Graph() {
     scene.add(new LineSegments(linkGeo, linkMat));
 
     /* camera orbits; node positions stay in world space so dragging is direct */
-    let theta = 0;
+    let baseTheta = 0; // what the user has orbited to
+    let theta = 0; // baseTheta plus the idle sway
+    let swayOn = true; // switched off for good on first orbit
     let phi = 1.46;
     let radius = 13.5;
     let sway = 0; // seconds, drives a small left-right sway
@@ -288,7 +290,9 @@ export default function Graph() {
         return;
       }
       if (orbiting) {
-        theta -= (e.clientX - px) * 0.007;
+        swayOn = false; // stop the idle sway fighting the user
+        baseTheta -= (e.clientX - px) * 0.007;
+        theta = baseTheta;
         phi = Math.max(0.35, Math.min(2.79, phi - (e.clientY - py) * 0.006));
         px = e.clientX;
         py = e.clientY;
@@ -307,9 +311,20 @@ export default function Graph() {
     };
 
     const onUp = () => {
-      if (held >= 0) nodes[held].pinned = false;
+      /*
+        Deliberately does NOT unpin. Letting go used to hand the node straight
+        back to the springs, which shot it home and made the whole thing feel
+        like it was fighting you. A node you move stays where you put it, and
+        the rest of the graph relaxes around it.
+      */
       held = -1;
       orbiting = false;
+    };
+
+    /* double-click a pinned node to hand it back to the simulation */
+    const onDouble = (e) => {
+      const i = pick(e);
+      if (i >= 0) nodes[i].pinned = false;
     };
 
     let visible = true;
@@ -361,6 +376,11 @@ export default function Graph() {
       }
     };
 
+    /* remember each node's own colour, plus a brighter one for when it is pinned */
+    const baseCol = nodes.map((n) => new Color((TYPES[n.type] || TYPES.fact).color));
+    const pinCol = baseCol.map((c) => c.clone().lerp(new Color("#ffffff"), 0.55));
+    const wasPinned = nodes.map(() => false);
+
     const colA = new Color();
     const colB = new Color();
     const paint = () => {
@@ -384,9 +404,14 @@ export default function Graph() {
       });
       pos.needsUpdate = true;
       col.needsUpdate = true;
-      meshes.forEach((m, i) =>
-        m.position.set(nodes[i].p.x * SX, nodes[i].p.y * SY, nodes[i].p.z * SZ),
-      );
+      meshes.forEach((m, i) => {
+        m.position.set(nodes[i].p.x * SX, nodes[i].p.y * SY, nodes[i].p.z * SZ);
+        if (nodes[i].pinned !== wasPinned[i]) {
+          wasPinned[i] = nodes[i].pinned;
+          m.material.color.copy(nodes[i].pinned ? pinCol[i] : baseCol[i]);
+          m.scale.setScalar(nodes[i].pinned ? 1.35 : 1);
+        }
+      });
     };
 
     /* let it settle before the first frame is shown */
@@ -403,6 +428,10 @@ export default function Graph() {
       last = now;
       if (!visible) return;
 
+      if (cmd.current.release) {
+        cmd.current.release = false;
+        for (const n of nodes) n.pinned = false;
+      }
       if (cmd.current.shake) {
         cmd.current.shake = false;
         for (const n of nodes)
@@ -434,11 +463,11 @@ export default function Graph() {
       if (acc > MAX_CATCHUP / HZ) acc = 0;
       paint();
 
-      /* a slow sway rather than a full spin: the layout is deliberately wide, and
-         a full orbit would turn it edge-on */
-      if (!orbiting && held < 0 && !reduced) {
+      /* an idle sway, as an offset from wherever the user left it, and only
+         until they take over. A full orbit would turn the flat layout edge-on */
+      if (swayOn && !orbiting && held < 0 && !reduced) {
         sway += dt;
-        theta = Math.sin(sway * 0.22) * 0.16;
+        theta = baseTheta + Math.sin(sway * 0.22) * 0.16;
         place();
       }
       renderer.render(scene, camera);
@@ -468,6 +497,7 @@ export default function Graph() {
     ro.observe(host);
     window.addEventListener("resize", resize);
     host.addEventListener("pointerdown", onDown);
+    host.addEventListener("dblclick", onDouble);
     host.addEventListener("pointermove", onMove);
     const onLeave = () => setHover(null);
     host.addEventListener("pointerleave", onLeave);
@@ -480,6 +510,7 @@ export default function Graph() {
       ro.disconnect();
       window.removeEventListener("resize", resize);
       host.removeEventListener("pointerdown", onDown);
+      host.removeEventListener("dblclick", onDouble);
       host.removeEventListener("pointermove", onMove);
       host.removeEventListener("pointerleave", onLeave);
       window.removeEventListener("pointerup", onUp);
@@ -540,11 +571,13 @@ export default function Graph() {
           </ul>
 
           <p className="demo-note">
-            Grab any node and drag: the springs pull its evidence with it. That is
-            the rule the real system enforces, that every fact stays attached to
-            the call it came from and every call to a company, so nothing floats
-            free. The structure here is the real one. The companies, calls and
-            numbers are invented.
+            Grab any node and drag: the springs pull its evidence along with it,
+            and it stays where you leave it, glowing, while the rest relaxes
+            around it. Double-click a pinned node to hand it back to the
+            simulation. That anchoring is the rule the real system enforces,
+            every fact attached to the call it came from and every call to a
+            company, so nothing floats free. The structure here is real. The
+            companies, calls and numbers are invented.
           </p>
 
           <div className="graph-acts">
@@ -554,6 +587,13 @@ export default function Graph() {
               onClick={() => (cmd.current.shake = true)}
             >
               Shake it
+            </button>
+            <button
+              type="button"
+              className="ghost"
+              onClick={() => (cmd.current.release = true)}
+            >
+              Release pinned
             </button>
             <button
               type="button"

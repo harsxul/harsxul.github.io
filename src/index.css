@@ -1537,6 +1537,68 @@ h1 .outline {
   border: 1px solid var(--line);
 }
 
+/* the tile-to-lightbox flight, and the handover to the particle field */
+
+.lb-stage {
+  position: relative;
+  width: 100%;
+  height: min(72vh, 620px);
+}
+
+.lb-stage > .field {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  animation: fade 0.45s ease both;
+}
+
+.lb-fly {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  will-change: transform;
+  transition: opacity 0.35s ease;
+}
+
+.lb-fly.gone {
+  opacity: 0;
+  pointer-events: none;
+}
+
+@media (max-width: 780px) {
+  .lb-stage {
+    height: 42vh;
+  }
+}
+
+/* the arranged-by-pixels gallery */
+
+.space-demo {
+  margin-bottom: clamp(28px, 4vw, 44px);
+}
+
+.pspace {
+  position: relative;
+  width: 100%;
+  height: clamp(360px, 46vw, 560px);
+  border-radius: 14px;
+  overflow: hidden;
+  touch-action: pan-y;
+  background:
+    radial-gradient(ellipse at 50% 40%, rgba(92, 200, 255, 0.06), transparent 62%),
+    radial-gradient(ellipse at 50% 50%, #0a0d14, #06070b 78%);
+}
+
+.pspace canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
 .lb-text h3 {
   margin: 10px 0 12px;
   font-size: clamp(19px, 2.6vw, 26px);

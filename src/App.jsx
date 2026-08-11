@@ -633,7 +633,7 @@ export default function App() {
           id="life"
           n="09"
           title="Off The Clock"
-          lead="What I do when I am not doing any of the above, and a wall of photographs from the archive. Open any one of them: it comes apart into particles you can push around, with the story beside it."
+          lead="What I do when I am not doing any of the above, and the archive. Nobody arranged the first gallery: each photograph was measured off its own pixels and placed by where that measurement put it, so the ones that land together genuinely look alike. Open any picture and it comes apart into particles you can push around, with the story beside it."
         >
           <div className="off">
             {offClock.map((o) => (

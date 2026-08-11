@@ -64,7 +64,7 @@ export default function ReactionField() {
     const grid = document.createElement("canvas");
     grid.width = NX;
     grid.height = NY;
-    const gctx = grid.getContext("2d");
+    const gctx = grid.getContext("2d", { willReadFrequently: true });
     const image = gctx.createImageData(NX, NY);
 
     const N = NX * NY;
