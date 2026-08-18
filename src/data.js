@@ -15,7 +15,7 @@ export const profile = {
   links: {
     email: "h.bhatt@tum.de",
     github: "https://github.com/harsxul",
-    linkedin: "https://www.linkedin.com/in/harshul-bhatt-905520223",
+    linkedin: "https://www.linkedin.com/in/harsxul/",
   },
 };
 
