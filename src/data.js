@@ -214,7 +214,7 @@ export const places = [
     lon: -9.14,
     title: "A 48-hour hackathon",
     body:
-      "Two days on the Stellar network with two teammates, building a working demo of payroll for companies whose contractors live abroad: one treasury in a dollar stablecoin on a test network, where the treasury contract itself caps what the payroll key can pay out in a day. My part was the treasury, its spending policy and the payroll engine behind it.",
+      "Two days on the Stellar network with two teammates, building a demo of payroll for companies whose contractors live abroad. My part was the treasury, its spending policy and the payroll engine.",
     stat: "3 people · 48 hours",
   },
   {
@@ -636,7 +636,7 @@ export const projects = [
     summary:
       "Payroll for contractors abroad, with the daily spending limit enforced by the treasury contract itself.",
     detail:
-      "Built in 48 hours with two teammates at a hackathon on the Stellar network. A company keeps one stablecoin treasury in a smart account and pays contractors abroad from it, each into a vault the contractor owns. My part was the smart-account treasury, its spending policy and the payroll engine that pays through it. The server pays with an operator key that the treasury contract caps at a daily limit, so a payment over the limit is refused on-chain and waits for an admin signature, instead of depending on our code to behave. Payment history is read back from on-chain events, not from our database. The smart account and the spending-limit policy are existing OpenZeppelin contracts: we deployed a treasury from them and configured its payroll rule, and wrote neither. It is a demo: test network, throwaway keys, the admin signing from the same server, and private payments, built on an existing zero-knowledge pool, that only ran on a second test network.",
+      "Built in 48 hours with two teammates at a hackathon on the Stellar network. A company keeps one stablecoin treasury and pays contractors abroad from it, each into a vault the contractor owns. My part was the treasury, its spending policy and the payroll engine. The server pays with a key that the treasury contract caps at a daily limit, so anything over it is refused on-chain and waits for an admin signature. The smart account and the policy are existing OpenZeppelin contracts we configured, not ones we wrote, and all of it runs on a test network.",
     links: [
       { label: "Demo", href: "https://harsxul.github.io/nomad-vault/" },
       { label: "Code", href: "https://github.com/harsxul/nomad-vault" },
