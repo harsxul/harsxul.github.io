@@ -891,12 +891,6 @@ h1 .outline {
   border-color: #fff;
   color: #06070b;
 }
-
-.btn-sm {
-  padding: 6px 14px;
-  font-size: 13px;
-}
-
 .ghost {
   padding: 8px 15px;
   font-size: 13px;
@@ -988,43 +982,6 @@ h1 .outline {
   letter-spacing: -0.02em;
   color: var(--text);
 }
-
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  margin: -1px;
-  padding: 0;
-  overflow: hidden;
-  clip-path: inset(50%);
-  white-space: nowrap;
-  border: 0;
-}
-
-/* ---------------- the interactive field ---------------- */
-
-.lab-frame {
-  position: relative;
-}
-
-.lab-canvas {
-  cursor: crosshair;
-  height: clamp(260px, 40vw, 420px);
-}
-
-.lab-scan {
-  position: absolute;
-  inset: 0;
-  border-radius: 12px;
-  pointer-events: none;
-  background: repeating-linear-gradient(
-    180deg,
-    rgba(0, 0, 0, 0.22) 0 1px,
-    transparent 1px 3px
-  );
-  mix-blend-mode: multiply;
-}
-
 .lab-eq {
   margin: 0 auto 0 0;
   font-family: var(--mono);
@@ -1255,17 +1212,6 @@ h1 .outline {
   display: grid;
   gap: 14px;
 }
-
-.demo-canvas {
-  display: block;
-  width: 100%;
-  height: clamp(220px, 32vw, 320px);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  background: #07090f;
-  touch-action: none;
-}
-
 .demo-note {
   margin: 0;
   font-size: 13px;
@@ -1371,12 +1317,6 @@ h1 .outline {
 .field canvas {
   display: block;
 }
-
-.collage-more {
-  margin: 16px 0 0;
-  text-align: center;
-}
-
 .lb-hint {
   margin: 14px 0 0 !important;
   font-family: var(--mono);
@@ -1532,24 +1472,27 @@ h1 .outline {
   max-width: 1000px;
   max-height: 88vh;
 }
-
-.lb-inner > .field {
-  border: 1px solid var(--line);
-}
-
 /* the tile-to-lightbox flight, and the handover to the particle field */
 
 .lb-stage {
   position: relative;
   width: 100%;
   height: min(72vh, 620px);
+  border-radius: 12px;
+}
+
+/* the dark panel behind the particle picture. It only arrives once there is a
+   picture, and it sits behind the landed photo, so nothing flashes dark while
+   the particle library is still downloading */
+.lb-stage.ready {
+  background: radial-gradient(ellipse at 50% 45%, #0b0e15, #06070b 76%);
 }
 
 .lb-stage > .field {
   position: absolute;
   inset: 0;
   height: 100%;
-  animation: fade 0.45s ease both;
+  background: none;
 }
 
 .lb-fly {
@@ -1564,9 +1507,12 @@ h1 .outline {
   transition: opacity 0.35s ease;
 }
 
+/* the landed photo stays solid while the particles fade in over it (about
+   0.3s), then goes: fading both at once dips the whole stage to grey */
 .lb-fly.gone {
   opacity: 0;
   pointer-events: none;
+  transition: opacity 0.2s ease 0.3s;
 }
 
 @media (max-width: 780px) {
@@ -1640,9 +1586,6 @@ h1 .outline {
     grid-template-columns: 1fr;
     align-content: start;
     overflow-y: auto;
-  }
-  .lb-inner > .field {
-    height: 42vh;
   }
 }
 
@@ -1725,16 +1668,11 @@ h1 .outline {
 
 /* ---------------- beyond the lab ---------------- */
 
+/* four cards, so two by two: three across would strand the fourth on its own row */
 .beyond {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 22px;
-}
-
-@media (max-width: 1000px) {
-  .beyond {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
 }
 
 @media (max-width: 620px) {

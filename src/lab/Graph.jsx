@@ -265,6 +265,7 @@ export default function Graph() {
       if (i >= 0) {
         held = i;
         nodes[i].pinned = true;
+        setHover(null); // or the tooltip stays behind where the drag started
         // drag in the plane facing the camera through that node
         plane.setFromNormalAndCoplanarPoint(
           camera.getWorldDirection(new Vector3()).negate(),
@@ -414,6 +415,13 @@ export default function Graph() {
       });
     };
 
+    /* the fund and the companies carry a permanent label; nodes are created in
+       the same order the label elements are rendered (fund, then each company) */
+    const named = nodes
+      .map((n, i) => ({ i, type: n.type }))
+      .filter((n) => n.type === "fund" || n.type === "company");
+    const tagPos = new Vector3();
+
     /* let it settle before the first frame is shown */
     for (let i = 0; i < 900; i++) step(1 / HZ);
     paint();
@@ -449,6 +457,7 @@ export default function Graph() {
         nodes.forEach((n, i) => {
           n.p.copy(fresh.nodes[i].p);
           n.v.set(0, 0, 0);
+          n.pinned = false; // a pinned node is skipped by the integrator
         });
         for (let i = 0; i < 700; i++) step(1 / HZ);
       }

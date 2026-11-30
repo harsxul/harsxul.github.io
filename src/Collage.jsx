@@ -19,9 +19,18 @@ export default function Collage() {
   const fromRect = useRef(null);
   const flyRef = useRef(null);
   const [settled, setSettled] = useState(false);
+  /* the particle picture has been built and is on its way in */
+  const [ready, setReady] = useState(false);
 
+  /*
+    Focus, the keys and the scroll lock belong to the viewer being open, not to
+    which picture is showing. Tying them to the picture re-ran all of it on
+    every step, which threw keyboard focus onto Close: Tab to Next, press Enter
+    twice, and the second press shut the viewer.
+  */
+  const isOpen = open !== null;
   useEffect(() => {
-    if (open === null) return;
+    if (!isOpen) return;
     lastFocus.current = document.activeElement;
     closeRef.current?.focus();
     const onKey = (e) => {
@@ -37,7 +46,7 @@ export default function Collage() {
       document.body.style.overflow = prev;
       lastFocus.current?.focus?.();
     };
-  }, [open]);
+  }, [isOpen]);
 
   const shot = open === null ? null : photos[open];
 
@@ -46,47 +55,43 @@ export default function Collage() {
     its place in the grid to where the big picture will be, and only then does
     the particle field take over. Measuring first and animating a transform
     (rather than animating width and height) keeps it on the compositor.
+
+    One flight per opening. The starting rectangle is used up here, so stepping
+    to the next picture morphs the particles in place instead of replaying the
+    flight from the tile that was clicked first.
   */
   useEffect(() => {
     if (open === null) {
       setSettled(false);
+      setReady(false);
       return;
     }
     const fly = flyRef.current;
     const from = fromRect.current;
-    if (!fly || !from) {
-      setSettled(true);
-      return;
-    }
-    const to = fly.getBoundingClientRect();
-    if (!to.width || !to.height) {
+    fromRect.current = null;
+    const to = fly?.getBoundingClientRect();
+    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!fly || !from || !to.width || !to.height || reduced) {
       setSettled(true);
       return;
     }
     const dx = from.left + from.width / 2 - (to.left + to.width / 2);
     const dy = from.top + from.height / 2 - (to.top + to.height / 2);
-    const sx = from.width / to.width;
-    const sy = from.height / to.height;
 
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (reduced) {
-      setSettled(true);
-      return;
-    }
-
+    // transform only, and no fill: the picture's resting state is the end of
+    // the flight, so once it lands the stylesheet is free to fade it out
     const anim = fly.animate(
       [
-        { transform: `translate(${dx}px, ${dy}px) scale(${sx}, ${sy})`, opacity: 1 },
-        { transform: "translate(0, 0) scale(1, 1)", opacity: 1 },
+        {
+          transform: `translate(${dx}px, ${dy}px) scale(${from.width / to.width}, ${
+            from.height / to.height
+          })`,
+        },
+        { transform: "none" },
       ],
-      { duration: 420, easing: "cubic-bezier(0.22, 0.75, 0.2, 1)", fill: "both" },
+      { duration: 420, easing: "cubic-bezier(0.22, 0.75, 0.2, 1)" },
     );
-    let done = false;
-    const finish = () => {
-      if (done) return;
-      done = true;
-      setSettled(true);
-    };
+    const finish = () => setSettled(true);
     anim.addEventListener("finish", finish);
     // never leave the particle field unrevealed if the animation is interrupted
     const safety = setTimeout(finish, 700);
@@ -98,7 +103,9 @@ export default function Collage() {
 
   return (
     <>
-      <div className="collage">
+      {/* the particle library is a large separate download, so start fetching it
+          the moment someone reaches for the wall rather than after they click */}
+      <div className="collage" onPointerEnter={() => import("p5")}>
         {photos.map((ph, i) => (
           <button
             type="button"
@@ -135,16 +142,22 @@ export default function Collage() {
           }}
         >
           <div className="lb-inner">
-            <div className="lb-stage">
+            <div className={`lb-stage ${ready ? "ready" : ""}`}>
               <img
-                className={`lb-fly ${settled ? "gone" : ""}`}
+                className={`lb-fly ${ready ? "gone" : ""}`}
                 ref={flyRef}
                 src={`/photos/${shot.slug}.jpg`}
                 alt=""
                 aria-hidden="true"
                 style={{ objectPosition: shot.focus }}
               />
-              {settled && <PhotoField slug={shot.slug} alt={shot.alt} />}
+              {settled && (
+                <PhotoField
+                  slug={shot.slug}
+                  alt={shot.alt}
+                  onReady={() => setReady(true)}
+                />
+              )}
             </div>
             <div className="lb-text">
               <p className="kicker" translate="no">

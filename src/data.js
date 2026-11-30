@@ -9,7 +9,7 @@ export const profile = {
     "I build models that respect the physics of whatever they describe, and the systems that keep them honest. Currently a master's student in computational science at TUM and a data and AI engineer at a venture fund in Munich.",
   about: [
     "I grew up in the Indian Himalayas, studied engineering physics at IIT Bombay, spent an exchange semester at KAIST, and am now in Munich doing a master's in Computational Science and Engineering at TUM. Physics came first, computing crept in through the projects that needed it.",
-    "Alongside research I build AI and data systems in industry. At UVC Partners, a Munich and Berlin B2B venture fund, I work on investment-intelligence infrastructure: ingestion pipelines, LLM-based extraction services, and agent tooling. I also teach AI literacy across the university as a certified AI Guide.",
+    "Alongside research I build AI and data systems in industry. At UVC Partners, a Munich and Berlin B2B venture fund, I work on investment-intelligence infrastructure: ingestion pipelines, LLM-based extraction services, and agent tooling. At the university I sit on the Education Task Force of CSEE, a student-run software engineering centre, where we are building a knowledge base on working with coding agents.",
     "I like hard problems, rooms where I am slightly out of my depth, and work that has to survive contact with real users.",
   ],
   links: {
@@ -205,6 +205,19 @@ export const places = [
       "Y Combinator's Startup School, which is where a lot of my instinct for scoping a product came from. Also a project week with a data and AI consultancy headquartered here: five days, one European manufacturer, and my share of the risk and cost modelling.",
   },
   {
+    city: "Lisbon",
+    where: "HackMeridian",
+    years: "2026",
+    tone: "work",
+    link: "Munich",
+    lat: 38.72,
+    lon: -9.14,
+    title: "A 48-hour hackathon",
+    body:
+      "Two days on the Stellar network with two teammates, building a working demo of payroll for companies whose contractors live abroad: one treasury in a dollar stablecoin on a test network, where the treasury contract itself caps what the payroll key can pay out in a day. My part was the treasury, its spending policy and the payroll engine behind it.",
+    stat: "3 people · 48 hours",
+  },
+  {
     city: "Vienna",
     where: "Austria",
     years: "—",
@@ -215,48 +228,6 @@ export const places = [
     title: "Vienna",
     body:
       "Four hours from Munich by train, which is the whole argument for being based in central Europe: the next place worth seeing is always a morning away.",
-  },
-];
-
-/*
-  Kept for reference: the copy from the scroll-story version of this page. Not
-  rendered any more, the hero and the three interactive sections replaced it.
-*/
-export const story = [
-  {
-    kicker: "Physics",
-    title: "Matter with rules",
-    body:
-      "A crystal lattice. Fixed, periodic, and completely described by a handful of parameters. This is where I started: four years of engineering physics, learning that the right model of a thing is usually smaller than the thing.",
-    foot: "B.Tech Engineering Physics, IIT Bombay",
-  },
-  {
-    kicker: "Computation",
-    title: "The world, cut into cells",
-    body:
-      "Cut space into a grid and an equation you cannot solve becomes one you can step. Every simulation I have written begins with this compromise: continuous truth, discrete grid, and an error term you agree to live with.",
-    foot: "M.Sc. Computational Science and Engineering, TUM",
-  },
-  {
-    kicker: "Chaos",
-    title: "Deterministic is not the same as predictable",
-    body:
-      "The same particles, now tracing a Lorenz attractor. Three simple equations, no randomness anywhere, and still no way to say where a trajectory lands. It is a useful thing to have felt before you start promising forecasts.",
-    foot: "Numerical integration, RK4",
-  },
-  {
-    kicker: "Data",
-    title: "A landscape of every model you could pick",
-    body:
-      "This surface is a loss function. Every point is a model that could exist, and height is how wrong it would be. Most of machine learning is terrain like this, except in a few million more dimensions than you can look at.",
-    foot: "The part nobody can visualise honestly",
-  },
-  {
-    kicker: "Learning",
-    title: "Roll downhill, and check where you landed",
-    body:
-      "Keep scrolling and the points fall into the valleys. That is training, more or less: follow the slope, settle somewhere low, and hope it is the low you wanted. A few particles never make it in, which is also true of real runs.",
-    foot: "Where physics, computation and AI end up in the same sentence",
   },
 ];
 
@@ -289,27 +260,35 @@ export const papers = [
 */
 export const beyond = [
   {
-    kicker: "Leading",
-    title: "Solar-powered airships",
-    where: "Institute Technical Council, IIT Bombay · 2022—25",
+    kicker: "Shaping",
+    title: "How student teams learn to build with coding agents",
+    where: "CSEE Education Task Force, TUM · 2026—now",
     body:
-      "Managed a 40-person interdisciplinary team building autonomous solar airships, aimed at a 6,000 km crossing. Most of the job was not engineering: it was keeping mechanical, electrical and software people pointed at the same milestone for three years.",
-    stat: "40 people · 3 years",
+      "CSEE is a student-run centre at TUM where teams build real software for industry partners. I am on its Education Task Force, and our first project is a knowledge base on working with coding agents: planning, architecture, review, testing. My part is the pipeline that finds and scores new sources for the weekly digest, and a lookup server that lets a student's own agent consult the guide and ask them to explain a change before they commit it.",
+    stat: "Weekly digest · public lookup server",
   },
   {
     kicker: "Teaching",
     title: "Explaining AI to people who did not ask for it",
-    where: "TUM Center of Key Competencies · 2026—now",
+    where: "TUM Center of Key Competencies · 2026",
     body:
-      "I run AI-literacy sessions for students and build workshop material for faculty across the university, as a certified AI Guide. It is the best test I know of whether you actually understand something.",
+      "I ran AI-literacy sessions for students and built workshop material for faculty across the university, as a certified AI Guide. It is the best test I know of whether you actually understand something.",
     stat: "Sessions across TUM · faculty workshops",
+  },
+  {
+    kicker: "Leading",
+    title: "Solar-powered airships",
+    where: "Institute Technical Council, IIT Bombay · 2022—25",
+    body:
+      "I started as the solar engineer and ended up managing a 40-person interdisciplinary team building autonomous solar airships, aimed at a 6,000 km crossing. Most of the job was not engineering: it was keeping mechanical, electrical and software people pointed at the same milestone.",
+    stat: "40 people · over two years",
   },
   {
     kicker: "Building",
     title: "A child-safety wearable",
-    where: "Incubated at SINE, IIT Bombay · 2024",
+    where: "Pre-incubated at SINE, IIT Bombay · 2024",
     body:
-      "Co-founded, incubated with a small grant, and taken through real customer discovery across five cities. It did not become a company, and the discipline of talking to fifty strangers about a product stayed with me.",
+      "Co-founded, pre-incubated with a small grant, and taken through real customer discovery across five cities. It did not become a company, and the discipline of talking to fifty strangers about a product stayed with me.",
     stat: "5 cities · 50+ conversations",
   },
 ];
@@ -566,19 +545,22 @@ export const ticker = [
   "chai > coffee",
   "board games",
   "Himalayan roots",
-  "German, slowly (A2)",
+  "German, slowly (A2 → B1)",
 ];
 
 export const now = [
-  "Writing a paper on patient representation learning (deadline: September)",
+  "Revising a paper on patient representation learning for resubmission",
   "Building transcript-intelligence infrastructure at a Munich VC fund",
-  "Teaching AI literacy across TUM as an AI Guide",
-  "Kickboxing, jiu-jitsu, and German A2, in roughly that order of progress",
+  "Building a knowledge base on coding agents for student teams at TUM",
+  "Kickboxing, jiu-jitsu, and German B1, in roughly that order of progress",
 ];
 
 export const stats = [
   { label: "Papers", value: "2" },
-  { label: "Awards", value: "Undergraduate research award · Charpak scholarship" },
+  {
+    label: "Awards",
+    value: "Undergraduate research award · Deutschlandstipendium · Charpak scholarship shortlist",
+  },
   { label: "Domains", value: "Health · Materials · Water · Venture" },
 ];
 
@@ -643,6 +625,22 @@ export const projects = [
     detail:
       "I build the data and AI layer behind investment decisions at a B2B venture fund: connectors and ingestion pipelines for meeting transcripts and documents, an extraction service that turns them into provenance-linked facts, canonical SQL views exposing deal coverage and per-call trajectories, and MCP tooling so the team can query all of it from an assistant. The constraints are the interesting part: fail-closed anchoring so nothing lands unattributed, deduplication by content hash, and contradiction flagging when new evidence disagrees with what is already stored.",
     links: [],
+  },
+  {
+    title: "Nomad Vault",
+    kicker: "2026 · HackMeridian, Lisbon",
+    groups: ["systems"],
+    metric: "48h",
+    metricLabel: "to a working testnet demo",
+    tags: ["Stellar", "Smart accounts", "Stablecoin payroll", "Node", "React"],
+    summary:
+      "Payroll for contractors abroad, with the daily spending limit enforced by the treasury contract itself.",
+    detail:
+      "Built in 48 hours with two teammates at a hackathon on the Stellar network. A company keeps one stablecoin treasury in a smart account and pays contractors abroad from it, each into a vault the contractor owns. My part was the smart-account treasury, its spending policy and the payroll engine that pays through it. The server pays with an operator key that the treasury contract caps at a daily limit, so a payment over the limit is refused on-chain and waits for an admin signature, instead of depending on our code to behave. Payment history is read back from on-chain events, not from our database. The smart account and the spending-limit policy are existing OpenZeppelin contracts: we deployed a treasury from them and configured its payroll rule, and wrote neither. It is a demo: test network, throwaway keys, the admin signing from the same server, and private payments, built on an existing zero-knowledge pool, that only ran on a second test network.",
+    links: [
+      { label: "Demo", href: "https://harsxul.github.io/nomad-vault/" },
+      { label: "Code", href: "https://github.com/harsxul/nomad-vault" },
+    ],
   },
   {
     title: "ECG arrhythmia classification",
@@ -710,7 +708,7 @@ export const skills = [
     items: [
       "English",
       "Hindi",
-      "German (A2, heading for B1)",
+      "German (A2, B1 in progress)",
       "Japanese (beginner)",
       "C++",
       "MATLAB",
@@ -725,6 +723,7 @@ export const timeline = [
     what: "M.Sc. Computational Science and Engineering",
     where: "TUM, Munich",
   },
+  { when: "2026 to now", what: "Education Task Force", where: "CSEE, TUM" },
   { when: "2026", what: "AI Guide and AI Tutor", where: "TUM Center of Key Competencies" },
   { when: "2021 to 2025", what: "B.Tech Engineering Physics", where: "IIT Bombay" },
   {

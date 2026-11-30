@@ -5,3 +5,6 @@ dist/
 *.log
 .vercel
 NOTES.md
+
+# local browser checks, not part of the site
+.verify/

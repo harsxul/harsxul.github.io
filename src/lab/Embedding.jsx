@@ -22,7 +22,7 @@ import {
   What a patient representation actually is: a place, not a prediction.
 
   1400 synthetic people sit in a 3D space, grouped by what they have in common.
-  Move the four sliders and the bright marker is re-encoded and flies to where
+  Move the sliders and the bright marker is re-encoded and flies to where
   that person belongs, with lines drawn to their ten nearest neighbours.
 
   The encoder here is a small hand-written blend, not the trained model. The real
@@ -343,11 +343,15 @@ export default function Embedding() {
     const proj = new Vector3();
 
     let raf = 0;
-    const frame = () => {
+    let last = performance.now();
+    const frame = (now) => {
       raf = requestAnimationFrame(frame);
+      const dt = Math.min(0.05, (now - last) / 1000);
+      last = now;
       if (!visible) return;
 
-      you.position.lerp(state.target, 0.12);
+      // rates are per second, so every refresh rate sees the same motion
+      you.position.lerp(state.target, 1 - Math.exp(-15.3 * dt));
 
       const arr = linkGeo.getAttribute("position").array;
       for (let k = 0; k < K; k++) {
@@ -367,7 +371,7 @@ export default function Embedding() {
       }
       linkGeo.getAttribute("position").needsUpdate = true;
 
-      if (!dragging && !reduced) spin.rotation.y += 0.0016;
+      if (!dragging && !reduced) spin.rotation.y += dt * 0.19;
       renderer.render(scene, camera);
 
       /* group labels, placed over their cluster centre */
@@ -528,12 +532,11 @@ export default function Embedding() {
               onClick={() =>
                 setVals({
                   ...Object.fromEntries(
-                    DIMS.map((d) => [
-                      d.key,
-                      +(d.min + Math.random() * (d.max - d.min)).toFixed(
-                        d.step < 1 ? 1 : 0,
-                      ),
-                    ]),
+                    DIMS.map((d) => {
+                      // land on a slider step, so the label matches the thumb
+                      const n = Math.round((Math.random() * (d.max - d.min)) / d.step);
+                      return [d.key, +(d.min + n * d.step).toFixed(d.step < 1 ? 1 : 0)];
+                    }),
                   ),
                   smoker: Math.random() < 0.3,
                   family: Math.random() < 0.4,

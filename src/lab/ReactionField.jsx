@@ -40,7 +40,10 @@ const RECIPES = [
 export default function ReactionField() {
   const hostRef = useRef(null);
   const cmd = useRef({ running: true, reset: false, recipe: 0, seed: false });
-  const [running, setRunning] = useState(true);
+  // reduced motion: start still, and let Resume, Add a seed and a drag do the moving
+  const [running, setRunning] = useState(
+    () => !window.matchMedia("(prefers-reduced-motion: reduce)").matches,
+  );
   const [recipe, setRecipe] = useState(0);
   const [touched, setTouched] = useState(false);
 
@@ -53,7 +56,6 @@ export default function ReactionField() {
 
   useEffect(() => {
     const host = hostRef.current;
-    const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
     const view = document.createElement("canvas");
     view.className = "rd-canvas";
@@ -167,6 +169,7 @@ export default function ReactionField() {
 
     /* pointer to grid cell: a plain rectangle, so no raycasting needed */
     let painting = false;
+    let pending = false; // chemical was added that has not been drawn yet
     let lastPaint = 0;
     const at = (e) => {
       const r = host.getBoundingClientRect();
@@ -182,6 +185,7 @@ export default function ReactionField() {
       const p = at(e);
       if (p) {
         blob(p.x, p.y, 6);
+        pending = true; // so a frozen grid still shows it
         setTouched(true);
       }
     };
@@ -191,7 +195,10 @@ export default function ReactionField() {
       if (now - lastPaint < 26) return;
       lastPaint = now;
       const p = at(e);
-      if (p) blob(p.x, p.y, 4);
+      if (p) {
+        blob(p.x, p.y, 4);
+        pending = true;
+      }
     };
     const onUp = () => {
       painting = false;
@@ -210,7 +217,8 @@ export default function ReactionField() {
       last = now;
       if (!visible) return;
 
-      let dirty = false;
+      let dirty = pending;
+      pending = false;
       if (cmd.current.reset) {
         cmd.current.reset = false;
         clear();
@@ -245,7 +253,7 @@ export default function ReactionField() {
     };
 
     paint();
-    if (!reduced) raf = requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
 
     window.addEventListener("resize", resize);
     host.addEventListener("pointerdown", onDown);

@@ -496,11 +496,6 @@ export default function BlackHole() {
       px = e.clientX;
       py = e.clientY;
       setIncl(Math.round(tilt));
-      if (reduced) {
-        uniforms.uSpin.value = spin;
-        uniforms.uIncl.value = (tilt * Math.PI) / 180;
-        draw();
-      }
     };
     const onUp = () => {
       dragging = false;
@@ -518,8 +513,12 @@ export default function BlackHole() {
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
       if (!visible) return;
-      if (!dragging) spin += dt * 0.013; // the sky drifts by on its own
-      uniforms.uShear.value += dt;
+      /* reduced motion: nothing moves on its own, but the loop keeps running so
+         the mode chips, the mass slider and a drag still redraw the picture */
+      if (!reduced) {
+        if (!dragging) spin += dt * 0.013; // the sky drifts by on its own
+        uniforms.uShear.value += dt;
+      }
       uniforms.uSpin.value = spin;
       uniforms.uMode.value = live.current.mode;
       uniforms.uM.value = live.current.mass;
@@ -527,7 +526,7 @@ export default function BlackHole() {
       draw();
     };
 
-    if (!reduced) raf = requestAnimationFrame(tick);
+    raf = requestAnimationFrame(tick);
 
     /* a handle for inspecting the render during development; the bundler drops
        this whole branch from the production build */

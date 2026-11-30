@@ -16,14 +16,14 @@ import {
 /*
   The 2D wave equation, solved live on a 96×96 grid and drawn as a surface.
 
-      u_next = 2u − u_prev + C·∇²u,      C = (c·dt/dx)² = 0.21
+      u_next = 2u − u_prev + C·∇²u,      C = (c·dt/dx)² = 0.16
 
   Explicit central differences in time and space, which is stable only while C
   stays below 0.5. Drag across the surface to add energy and leave a wake; the
   waves reflect off the edges because the boundary is held fixed.
 
   Same family of solver as the transport models in the desalination work, small
-  enough to run sixty times a second in a browser.
+  enough to step 170 times a second in a browser.
 */
 
 const NX = 96;
@@ -36,9 +36,9 @@ const NY = 96;
 const C = 0.16;
 /*
   Solver steps per real second, held fixed so the simulation runs at the same
-  speed on any display. 240 is deliberate: the original code ran two steps per
-  animation frame, which on a 120Hz screen was 240 steps a second, and that is
-  the pace this looks right at. Pinning it to 120 made it feel like treacle.
+  speed on any display. The original code ran two steps per animation frame,
+  which was 240 a second on a 120Hz screen and 120 on a 60Hz one. Pinning it to
+  120 felt like treacle; 170 is the pace it was then tuned to by eye.
 */
 const HZ = 170;
 const MAX_CATCHUP = 8;

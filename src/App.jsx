@@ -506,7 +506,7 @@ export default function App() {
           id="work"
           n="05"
           title="Selected Work"
-          lead="Three research projects, two applied ML builds, one production system and one prototype. Open any of them for the honest version, including where it stops."
+          lead="Three research projects, an applied ML build, a production system, a prototype and a 48-hour hackathon build. Open any of them for the honest version, including where it stops."
         >
           <div className="filters" role="group" aria-label="Filter projects">
             {filters.map((f) => (
@@ -570,7 +570,7 @@ export default function App() {
           id="beyond"
           n="07"
           title="Beyond The Lab"
-          lead="Three things that are neither a paper nor a job description, and probably say more about how I work than either."
+          lead="Four things that are neither a paper nor a job description, and probably say more about how I work than either."
         >
           <div className="beyond">
             {beyond.map((b) => (

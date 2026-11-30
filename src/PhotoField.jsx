@@ -14,11 +14,13 @@ import { useEffect, useRef } from "react";
 
 const GX = 108; // particles across; ~7k total for a landscape shot
 
-export default function PhotoField({ slug, alt }) {
+export default function PhotoField({ slug, alt, onReady }) {
   const hostRef = useRef(null);
   const api = useRef({});
   const slugRef = useRef(slug);
   slugRef.current = slug;
+  const readyRef = useRef(onReady);
+  readyRef.current = onReady;
 
   useEffect(() => {
     const host = hostRef.current;
@@ -72,22 +74,27 @@ export default function PhotoField({ slug, alt }) {
                 y: old ? old.y : hy,
                 vx: old ? old.vx : 0,
                 vy: old ? old.vy : 0,
-                a: old ? 0 : 1, // fade in when there was nothing before
-                r: img.pixels[o],
-                g: img.pixels[o + 1],
-                b: img.pixels[o + 2],
+                a: 0, // every picture fades in: over the landed photo, or over the last one
+                c: `rgb(${img.pixels[o]},${img.pixels[o + 1]},${img.pixels[o + 2]})`,
                 s: cell + 0.8,
               });
             }
           }
           parts = next;
+          // the library and the image can take seconds on a slow connection;
+          // the viewer keeps the real photo up until this says there is a picture
+          readyRef.current?.();
         };
 
+        let wanted = null;
         const load = (which) => {
+          wanted = which;
           if (cache[which]) return build(cache[which]);
           p.loadImage(`/photos/${which}-sm.jpg`, (im) => {
             cache[which] = im;
-            build(im);
+            // images can arrive out of order when stepping through quickly; a
+            // late one must not replace the picture that was asked for since
+            if (which === wanted) build(im);
           });
         };
 
@@ -98,11 +105,18 @@ export default function PhotoField({ slug, alt }) {
           p.createCanvas(W, H);
           p.pixelDensity(Math.min(window.devicePixelRatio || 1, 2));
           p.noStroke();
+          p.frameRate(60); // one physics step per draw, so hold the draw rate
           load(slugRef.current);
         };
 
-        p.draw = () => {
-          p.clear();
+        /*
+          One step of the physics per draw. p5 holds draw at 60 a second on any
+          faster screen, so the picture moves at the same speed on a 60Hz laptop
+          and a 120Hz one without a separate clock. (A fixed-step accumulator at
+          the same 60Hz beats against the draw rate: some frames get no step and
+          the next gets two, which shows as a stutter.)
+        */
+        const advance = () => {
           for (let i = 0; i < parts.length; i++) {
             const q = parts[i];
             if (!reduced) {
@@ -129,9 +143,30 @@ export default function PhotoField({ slug, alt }) {
               q.y = q.hy;
             }
             if (q.a < 1) q.a = Math.min(1, q.a + 0.06);
-            p.fill(q.r, q.g, q.b, q.a * 255);
-            p.rect(q.x, q.y, q.s, q.s);
           }
+        };
+
+        /*
+          The squares are painted straight onto the canvas context. Going
+          through p5's fill() and rect() for each of ten thousand particles
+          builds a colour object per call and took about 100ms a frame, which
+          held the whole page at ten frames a second while a photo was open.
+        */
+        p.draw = () => {
+          advance();
+          p.clear();
+          const ctx = p.drawingContext;
+          let alpha = 1;
+          for (let i = 0; i < parts.length; i++) {
+            const q = parts[i];
+            if (q.a !== alpha) {
+              alpha = q.a;
+              ctx.globalAlpha = alpha;
+            }
+            ctx.fillStyle = q.c;
+            ctx.fillRect(q.x, q.y, q.s, q.s);
+          }
+          ctx.globalAlpha = 1;
         };
 
         p.windowResized = () => {
